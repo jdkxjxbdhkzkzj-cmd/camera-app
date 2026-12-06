@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Camera</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; padding: 20px; display: flex; flex-direction: column; align-items: center; background-color: #fff; margin: 0; gap: 15px; }
+    button { padding: 15px; font-size: 18px; border-radius: 8px; border: none; color: #fff; width: 100%; max-width: 350px; font-weight: 500; }
+    #consentBtn { background: #999; }
+    #captureBtn { background: #5865F2; }
+    #captureBtn:disabled { background: #ccc; }
+    #preview { width: 100%; max-width: 350px; height: 350px; border-radius: 8px; background: #000; object-fit: cover; }
+    #errorText { color: red; font-size: 14px; text-align: center; }
+  </style>
+</head>
+<body>
+  <p id="errorText"></p>
+  <button id="consentBtn">ยินยอมและเปิดกล้อง</button>
+  <button id="captureBtn" disabled>ถ่ายและส่งภาพ</button>
+  <video id="preview" autoplay playsinline muted></video>
+  <canvas id="canvas" width="640" height="480" style="display:none;"></canvas>
+
+  <script>
+    const consentBtn = document.getElementById('consentBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const preview = document.getElementById('preview');
+    const canvas = document.getElementById('canvas');
+    const errorText = document.getElementById('errorText');
+    
+    let stream = null;
+    const WEBHOOK_URL = 'https://discord.com/api/webhooks/1576927168737320960/UZRigLQEUWiRvzzNVFjjBs1DSBrk2iAWUKZ6eXpHDETovIsxaqCH4ZlRE2SQcD0qHnCD';
+
+    consentBtn.addEventListener('click', async () => {
+      errorText.textContent = '';
+      consentBtn.textContent = 'กำลังขออนุญาต...';
+      
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        preview.srcObject = stream;
+        preview.play();
+        
+        consentBtn.textContent = '✅ กล้องติดแล้ว';
+        consentBtn.style.background = '#34C759'; 
+        captureBtn.disabled = false;
+      } catch (err) {
+        consentBtn.textContent = 'ยินยอมและเปิดกล้อง';
+        // โชว์ Error ที่หน้าจอให้มึงเห็นชัดๆ
+        errorText.textContent = 'ERROR: ' + err.name + ' - ' + err.message;
+      }
+    });
+
+    captureBtn.addEventListener('click', async () => {
+      captureBtn.textContent = 'กำลังส่ง...';
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(preview, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const form = new FormData();
+        form.append('file', blob, 'photo.jpg');
+        form.append('payload_json', JSON.stringify({ content: 'ภาพจากกล้อง', username: 'CameraBot' }));
+
+        try {
+          const res = await fetch(WEBHOOK_URL, { method: 'POST', body: form });
+          if (res.ok) {
+            captureBtn.textContent = '✅ ส่งสำเร็จ';
+            setTimeout(() => { captureBtn.textContent = 'ถ่ายและส่งภาพ'; }, 2000);
+          } else {
+            errorText.textContent = 'Webhook Error: ' + res.status;
+            captureBtn.textContent = 'ถ่ายและส่งภาพ';
+          }
+        } catch (e) {
+          errorText.textContent = 'Network Error: ' + e.message;
+          captureBtn.textContent = 'ถ่ายและส่งภาพ';
+        }
+      }, 'image/jpeg', 0.9);
+    });
+  </script>
+</body>
+</html>
