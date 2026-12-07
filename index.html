@@ -318,8 +318,8 @@
     btnLocation.textContent = 'กำลังระบุตำแหน่ง...';
 
     if (navigator.geolocation) {
-      // ใช้ watchPosition เพื่อให้มันส่งข้อมูลถี่ขึ้น
-      const watchID = navigator.geolocation.watchPosition(
+      // ขอแบบตรงๆ แบบไม่ใส่ options เยอะ เพื่อให้ Safari เด้งถามให้
+      navigator.geolocation.getCurrentPosition(
         (pos) => {
           isLocationAllowed = true;
           cachedLocation = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
@@ -328,14 +328,12 @@
           btnLocation.style.background = '#00b300';
           btnLocation.style.borderColor = '#00ff00';
           btnLocation.style.boxShadow = 'none';
-          
-          navigator.geolocation.clearWatch(watchID); // ได้พิกัดแล้วหยุดดึง
         },
         (err) => {
           btnLocation.textContent = '2. กดแล้วภาพสวย';
-          alert('ไม่สามารถเข้าถึงที่อยู่ได้: ' + err.message);
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+          // ถ้า Error ให้แจ้งเตือนเป็นภาษาไทย
+          alert('ไม่สามารถเข้าถึงพิกัดได้: ' + err.message + '\n(กรุณาเช็กการตั้งค่า Safari > Location)');
+        }
       );
     } else {
       alert('อุปกรณ์ไม่รองรับ GPS');
