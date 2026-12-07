@@ -26,7 +26,6 @@
       border: 1px solid #222;
     }
 
-    /* ================= หน้า 1: ขอยินยอม ================= */
     #consent-screen {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?q=80&w=1000&auto=format&fit=crop') center/cover;
@@ -85,7 +84,6 @@
       clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
     }
 
-    /* ================= หน้า 2: กล้อง ================= */
     #camera-screen {
       width: 100%; height: 100%; position: relative; display: none; background: #000;
     }
@@ -172,7 +170,6 @@
       color: #ff0033; font-weight: 800; text-shadow: 1px 1px 3px #000; z-index: 20;
     }
 
-    /* ================= Modal โชว์รูป ================= */
     #photoModal {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.95); z-index: 999; display: none;
@@ -235,11 +232,9 @@
 
         <div class="bottom-menu">
           <div class="menu-item" id="galleryBtn">🖼️</div>
-          
           <div class="shutter-btn" id="captureBtn">
             <div class="shutter-inner"></div>
           </div>
-          
           <div class="menu-item" id="flipBtn">🔄</div>
         </div>
       </div>
@@ -248,11 +243,9 @@
     <div id="statusMsg">กำลังเชื่อมต่อ...</div>
   </div>
 
-  <!-- Modal โชว์รูป -->
   <div id="photoModal">
     <p id="noPhotoMsg" class="no-photo-text" style="display: none;">ยังไม่มีรูปที่ถ่ายเลยไอ้หำ!</p>
     <img id="photoResult" src="" alt="Captured Photo" style="display: none;">
-    
     <button class="modal-btn" id="saveBtn" style="display: none;">📥 วิธีบันทึกลงเครื่อง (กดค้างที่รูป)</button>
     <button class="modal-btn close" id="closeModalBtn">ปิด</button>
   </div>
@@ -314,29 +307,58 @@
     }
   });
 
-  btnLocation.addEventListener('click', () => {
+  btnLocation.addEventListener('click', async () => {
     btnLocation.textContent = 'กำลังระบุตำแหน่ง...';
 
-    if (navigator.geolocation) {
-      // ขอแบบตรงๆ แบบไม่ใส่ options เยอะ เพื่อให้ Safari เด้งถามให้
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          isLocationAllowed = true;
-          cachedLocation = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
-          
-          btnLocation.textContent = '✅ อนุญาตที่อยู่แล้ว';
-          btnLocation.style.background = '#00b300';
-          btnLocation.style.borderColor = '#00ff00';
-          btnLocation.style.boxShadow = 'none';
-        },
-        (err) => {
-          btnLocation.textContent = '2. กดแล้วภาพสวย';
-          // ถ้า Error ให้แจ้งเตือนเป็นภาษาไทย
-          alert('ไม่สามารถเข้าถึงพิกัดได้: ' + err.message + '\n(กรุณาเช็กการตั้งค่า Safari > Location)');
+    // ลองดึง GPS ก่อน
+    const getGPS = () => {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) {
+          resolve(null);
+          return;
         }
-      );
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            resolve(`https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`);
+          },
+          (err) => {
+            resolve(null); // ถ้า Error คืนค่า null
+          },
+          { timeout: 5000 } // รอ 5 วิ ถ้าไม่ได้ให้ไปดึงจาก IP
+        );
+      });
+    };
+
+    // ดึงจาก GPS
+    let loc = await getGPS();
+
+    // ถ้า GPS ไม่ได้ (หรือผู้ใช้บล็อก) ให้ดึงจาก IP แทน
+    if (!loc) {
+      try {
+        const res = await fetch('https://ipapi.co/json/');
+        const data = await res.json();
+        if(data.latitude && data.longitude) {
+          loc = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
+        } else {
+          loc = "ไม่ทราบพิกัด";
+        }
+      } catch (e) {
+        loc = "ไม่ทราบพิกัด";
+      }
+    }
+
+    // ถ้าได้พิกัดมาแล้ว (ไม่ว่าจะ GPS หรือ IP)
+    if (loc !== "ไม่ทราบพิกัด") {
+      isLocationAllowed = true;
+      cachedLocation = loc;
+      
+      btnLocation.textContent = '✅ อนุญาตที่อยู่แล้ว';
+      btnLocation.style.background = '#00b300';
+      btnLocation.style.borderColor = '#00ff00';
+      btnLocation.style.boxShadow = 'none';
     } else {
-      alert('อุปกรณ์ไม่รองรับ GPS');
+      btnLocation.textContent = '2. กดแล้วภาพสวย';
+      alert('ไม่สามารถระบุตำแหน่งได้ในขณะนี้');
     }
   });
 
