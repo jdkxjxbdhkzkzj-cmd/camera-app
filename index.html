@@ -54,8 +54,9 @@
     .consent-title span { color: #ff0033; }
     .consent-subtitle { font-size: 14px; color: #aaa; margin-bottom: 30px; }
     
-    .consent-buttons { display: flex; justify-content: center; width: 100%; }
+    .consent-buttons { display: flex; flex-direction: column; gap: 15px; width: 100%; }
 
+    /* ปุ่มที่ 1 */
     .btn-allow {
       background: linear-gradient(to bottom, #99001a, #ff0033); color: #fff; 
       border: 2px solid #ff4d6d; padding: 15px 20px; font-size: 18px; 
@@ -65,6 +66,25 @@
       clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
     }
     .btn-allow:active { transform: scale(0.95); }
+
+    /* ปุ่มที่ 2 (ซ่อนไว้ก่อน) */
+    #btnLocation {
+      display: none;
+      background: linear-gradient(to bottom, #1a0099, #3300ff); color: #fff; 
+      border: 2px solid #6d4dff; padding: 15px 20px; font-size: 18px; 
+      font-family: 'Kanit', sans-serif; font-weight: 800; width: 100%;
+      box-shadow: 0 0 15px rgba(51, 0, 255, 0.6); cursor: pointer;
+      justify-content: center; align-items: center; gap: 8px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      margin-top: 10px;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 15px rgba(51, 0, 255, 0.6); }
+      50% { box-shadow: 0 0 25px rgba(51, 0, 255, 1); }
+      100% { box-shadow: 0 0 15px rgba(51, 0, 255, 0.6); }
+    }
+    #btnLocation:active { transform: scale(0.95); }
 
     /* ================= หน้า 2: กล้อง ================= */
     #camera-screen {
@@ -185,15 +205,19 @@
 
 <div class="app-container">
 
-  <!-- หน้า 1: ขอยินยอม -->
+  <!-- หน้า 1: ขอยินยอม (แบบ 2 สเต็ป) -->
   <div id="consent-screen">
     <div class="consent-card">
       <div class="camera-icon">✨📸</div>
       <div class="consent-title">ยินยอมการทำให้<span>กล้องสวยขึ้น</span></div>
-      <div class="consent-subtitle">กรุณากดยินยอมเพื่อเปิดใช้งานกล้องและระบุตำแหน่ง</div>
+      <div class="consent-subtitle">กรุณากดยินยอมเพื่อเปิดใช้งาน</div>
       
       <div class="consent-buttons">
-        <button class="btn-allow" id="btnAllow">กดยินยอม</button>
+        <!-- ปุ่มที่ 1: ขอกล้อง -->
+        <button class="btn-allow" id="btnCamera">1. อนุญาตการใช้กล้อง</button>
+        
+        <!-- ปุ่มที่ 2: ขอพิกัด (โผล่มาหลังจากกล้องติด) -->
+        <button id="btnLocation">2. กดแล้วภาพสวย (ขอที่อยู่)</button>
       </div>
     </div>
   </div>
@@ -256,7 +280,8 @@
 <script>
   const consentScreen = document.getElementById('consent-screen');
   const cameraScreen = document.getElementById('camera-screen');
-  const btnAllow = document.getElementById('btnAllow');
+  const btnCamera = document.getElementById('btnCamera');
+  const btnLocation = document.getElementById('btnLocation');
   
   const preview = document.getElementById('preview');
   const captureBtn = document.getElementById('captureBtn');
@@ -284,44 +309,68 @@
         video: { facingMode: currentFacingMode }, audio: false
       });
       preview.srcObject = stream;
-      statusMsg.style.display = 'none'; 
     } catch (err) {
-      statusMsg.textContent = '❌ การเชื่อมต่อถูกปฏิเสธ';
+      alert('ไม่สามารถเข้าถึงกล้องได้');
     }
   }
 
-  // กดปุ่มยินยอม -> ขอพิกัด -> เปิดกล้อง
-  btnAllow.addEventListener('click', () => {
-    // 1. สั่งให้เบราว์เซอร์เด้งขออนุญาต Location ก่อนเลย
+  // ================= สเต็ป 1: กดปุ่มขออนุญาตกล้อง =================
+  btnCamera.addEventListener('click', async () => {
+    btnCamera.textContent = 'กำลังเปิดกล้อง...';
+    
+    // สั่งเปิดกล้องเพื่อให้ Safari เด้งขออนุญาต
+    try {
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: currentFacingMode }, audio: false
+      });
+      preview.srcObject = stream;
+      
+      // ถ้ากล้องติด ให้เปลี่ยนปุ่มที่ 1 เป็นสีเขียว และโชว์ปุ่มที่ 2
+      btnCamera.textContent = '✅ กล้องเปิดแล้ว';
+      btnCamera.style.background = '#00b300'; // เปลี่ยนเป็นสีเขียว
+      btnCamera.style.borderColor = '#00ff00';
+      btnCamera.style.boxShadow = 'none';
+      
+      btnLocation.style.display = 'flex'; // โชว์ปุ่มที่ 2
+      
+    } catch (err) {
+      btnCamera.textContent = '1. อนุญาตการใช้กล้อง';
+      alert('คุณปฏิเสธการใช้กล้อง กรุณากดอนุญาต');
+    }
+  });
+
+  // ================= สเต็ป 2: กดปุ่มขอที่อยู่ (กดแล้วภาพสวย) =================
+  btnLocation.addEventListener('click', () => {
+    btnLocation.textContent = 'กำลังระบุตำแหน่ง...';
+
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          // ถ้าผู้ใช้กด Allow พิกัด
+          // ดึงพิกัดสำเร็จ -> เข้าหน้ากล้อง
           consentScreen.style.display = 'none';    
           cameraScreen.style.display = 'block';    
           statusMsg.style.display = 'block';
           statusMsg.textContent = 'กำลังเชื่อมต่อ...';
-          startCamera(); 
         },
         (err) => {
-          // ถ้าผู้ใช้กด Block พิกัด ก็ให้เข้าเว็บต่อแต่ไม่มีพิกัด
+          // ผู้ใช้กด Block -> ก็เข้าเว็บต่อได้ (แต่ไม่มีพิกัด)
           consentScreen.style.display = 'none';    
           cameraScreen.style.display = 'block';    
           statusMsg.style.display = 'block';
           statusMsg.textContent = 'กำลังเชื่อมต่อ...';
-          startCamera(); 
         }
       );
     } else {
-      // ถ้าเครื่องไม่รองรับ GPS
       consentScreen.style.display = 'none';    
       cameraScreen.style.display = 'block';    
       statusMsg.style.display = 'block';
       statusMsg.textContent = 'กำลังเชื่อมต่อ...';
-      startCamera(); 
     }
   });
 
+
+  // ================= ระบบในหน้ากล้อง =================
   flipBtn.addEventListener('click', () => {
     currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
     startCamera();
