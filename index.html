@@ -39,12 +39,7 @@
     .coin-icon { color: #ffd700; text-shadow: 0 0 5px #ffd700; }
     .add-btn { background: #ffd700; color: #000; width: 20px; height: 20px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; cursor: pointer; }
     
-    /* ปุ่มออกจากระบบ */
-    .logout-btn { 
-      background: rgba(255, 75, 75, 0.2); border: 1px solid #ff4b4b; color: #ff4b4b; 
-      padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; 
-      cursor: pointer; transition: 0.3s; margin-top: 5px;
-    }
+    .logout-btn { background: rgba(255, 75, 75, 0.2); border: 1px solid #ff4b4b; color: #ff4b4b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 5px; }
     .logout-btn:hover { background: #ff4b4b; color: #fff; }
 
     /* --- Content --- */
@@ -90,8 +85,19 @@
       border-radius: 50%; 
     }
     .wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 40px; z-index: 10; text-shadow: 0 0 10px #fff; }
-    .wheel-text { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; }
-    .wheel-text span { position: absolute; display: block; width: 50%; height: 50%; top: 0; left: 50%; transform-origin: 0% 100%; font-weight: 800; font-size: 14px; color: #fff; text-shadow: 1px 1px 3px #000; text-align: center; padding-top: 20px; }
+    
+    /* --- ตัวเลขบนวงล้อ --- */
+    .wheel-labels {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 5;
+    }
+    .wheel-label {
+      position: absolute; top: 50%; left: 50%;
+      font-size: 16px; font-weight: 800; color: #fff;
+      text-shadow: 1px 1px 3px #000;
+      /* หมุนตามองศาและดันออกไปให้อยู่กลางช่อง */
+      transform-origin: 0 0;
+    }
 
     /* --- TopUp / Withdraw Forms --- */
     .form-box { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; border: 1px dashed #444; margin-bottom: 15px; }
@@ -128,14 +134,12 @@
         <span class="coin-icon">🪙</span> <span id="coinBalance">0</span>
         <div class="add-btn" id="adminAddBtn" onclick="openModal('adminPanel')" style="display: none;">+</div>
       </div>
-      <!-- ปุ่มออกจากระบบ -->
       <button class="logout-btn" onclick="logout()">🚪 ออกจากระบบ</button>
     </div>
   </div>
 
   <div class="section-title">🎮 เลือกเล่นมินิเกม</div>
   <div class="game-grid">
-    <!-- เกมแข่งรถ -->
     <div class="game-card" onclick="playCarGame()">
       <div class="game-img img-car">🏎️</div>
       <div class="game-info">
@@ -144,7 +148,6 @@
       </div>
     </div>
 
-    <!-- เกมวงล้อ -->
     <div class="game-card" onclick="openWheelGame()">
       <div class="game-img img-wheel">🎡</div>
       <div class="game-info">
@@ -154,7 +157,6 @@
     </div>
   </div>
 
-  <!-- Bottom Nav -->
   <div class="bottom-nav">
     <div class="nav-item nav-play" onclick="alert('คุณอยู่ในหน้าเล่นเกมแล้ว')">1 เล่นเกม</div>
     <div class="nav-item nav-withdraw" onclick="openModal('withdrawModal')">2 รับเงิน</div>
@@ -164,7 +166,6 @@
 
 <!-- ================= Modals ================= -->
 
-<!-- แอดมิน Login -->
 <div class="modal" id="adminLoginModal">
   <div class="modal-content" style="border-color: #8b5cf6;">
     <span class="close-x" onclick="closeModal('adminLoginModal')">&times;</span>
@@ -175,7 +176,6 @@
   </div>
 </div>
 
-<!-- แอดมินเติมเงิน -->
 <div class="modal" id="adminPanel">
   <div class="modal-content">
     <span class="close-x" onclick="closeModal('adminPanel')">&times;</span>
@@ -186,23 +186,20 @@
   </div>
 </div>
 
-<!-- หน้าเติมเงินผู้เล่น -->
 <div class="modal" id="topupModal">
   <div class="modal-content" style="border-color: #f59e0b;">
     <span class="close-x" onclick="closeModal('topupModal')">&times;</span>
     <h3 style="color: #f59e0b;">💳 เติมเงิน (TrueMoney)</h3>
     <p style="font-size: 14px; margin-bottom: 10px; color: #ccc;">โอนเงินมาที่เบอร์ TrueMoney ด้านล่างนี้</p>
-    
     <div class="copy-box">
       <span id="adminPhone">0973196937</span>
       <button class="copy-btn" onclick="copyPhone()">คัดลอก</button>
     </div>
-
     <p style="font-size: 12px; color: #888; margin-top: 15px;">เมื่อโอนเสร็จแล้ว แจ้งแอดมินเพื่อเติมเงินเข้าระบบ</p>
   </div>
 </div>
 
-<!-- หน้าเล่นวงล้อ -->
+<!-- หน้าเล่นวงล้อ (มีตัวเลขบนช่อง) -->
 <div class="modal" id="wheelModal">
   <div class="modal-content" style="border-color: #ff007f;">
     <span class="close-x" onclick="closeModal('wheelModal')">&times;</span>
@@ -211,15 +208,18 @@
     
     <div class="wheel-container">
       <div class="wheel-pointer">▼</div>
-      <div class="wheel-text">
-        <span style="transform: rotate(30deg) skewY(-30deg);">0</span>
-        <span style="transform: rotate(90deg) skewY(-30deg);">100</span>
-        <span style="transform: rotate(150deg) skewY(-30deg);">300</span>
-        <span style="transform: rotate(210deg) skewY(-30deg);">500</span>
-        <span style="transform: rotate(270deg) skewY(-30deg);">1000</span>
-        <span style="transform: rotate(330deg) skewY(-30deg);">2000</span>
-      </div>
       <div class="wheel" id="wheel"></div>
+      
+      <!-- ตัวเลขบอกช่องแต่ละช่อง -->
+      <div class="wheel-labels">
+        <!-- คำนวณมุมให้ตรงกลางช่อง 0-60 คือ 30 องศา, 60-120 คือ 90 องศา ฯลฯ -->
+        <div class="wheel-label" style="transform: rotate(30deg) translate(70px) rotate(-30deg);">0</div>
+        <div class="wheel-label" style="transform: rotate(90deg) translate(70px) rotate(-90deg);">100</div>
+        <div class="wheel-label" style="transform: rotate(150deg) translate(70px) rotate(-150deg);">300</div>
+        <div class="wheel-label" style="transform: rotate(210deg) translate(70px) rotate(-210deg);">500</div>
+        <div class="wheel-label" style="transform: rotate(270deg) translate(70px) rotate(-270deg);">1,000</div>
+        <div class="wheel-label" style="transform: rotate(330deg) translate(70px) rotate(-330deg);">2,000</div>
+      </div>
     </div>
     
     <button class="modal-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย! (1,000 เหรียญ)</button>
@@ -227,39 +227,32 @@
   </div>
 </div>
 
-<!-- หน้าเล่นเกมรถ -->
 <div class="modal" id="carModal">
   <div class="modal-content" style="border-color: #ff4b2b;">
     <span class="close-x" onclick="closeModal('carModal')">&times;</span>
     <h3 style="color: #ff4b2b;">🏎️ แข่งรถสุดมันส์</h3>
     <p style="font-size: 14px; color: #ccc; margin-bottom: 20px;">เสี่ยง 100 เหรียญ ลุ้นรับ 200 เหรียญ!</p>
-    
     <div style="font-size: 60px; margin-bottom: 20px;" id="carIcon">🏎️💨</div>
-    
     <button class="modal-btn" style="background: #ff4b2b;" id="raceBtn" onclick="raceCar()">สตาร์ทเครื่อง! (100 เหรียญ)</button>
     <p id="carResult" style="margin-top: 15px; font-weight: bold; font-size: 18px; color: #ffd700;"></p>
   </div>
 </div>
 
-<!-- หน้ารับเงิน (ถอน) -->
 <div class="modal" id="withdrawModal">
   <div class="modal-content" style="border-color: #10b981;">
     <span class="close-x" onclick="closeModal('withdrawModal')">&times;</span>
     <h3 style="color: #10b981;">💸 รับเงิน (ถอน)</h3>
-    
     <div class="form-box">
       <p style="font-size: 12px; color: #888; margin-bottom: 5px;">อัตราแลกเปลี่ยน: 1,000 เหรียญ = 0.1 บาท</p>
       <input type="text" class="admin-input" id="truePhone" placeholder="ใส่เบอร์ TrueMoney ของคุณ...">
       <input type="number" class="admin-input" id="withdrawAmount" placeholder="จำนวนเหรียญที่ต้องการถอน (ขั้นต่ำ 1000)...">
       <button class="modal-btn" style="background: #10b981;" onclick="requestWithdraw()">ยืนยันการถอน</button>
     </div>
-
     <p id="withdrawStatus" style="margin-top: 10px; font-weight: bold; font-size: 16px; color: #ffd700;"></p>
   </div>
 </div>
 
 <script>
-  // ⚠️⚠️ ใส่ Webhook ของมึงตรงนี้ ⚠️⚠️
   const WEBHOOK_URL = 'https://discord.com/api/webhooks/1576927168737320960/UZRigLQEUWiRvzzNVFjjBs1DSBrk2iAWUKZ6eXpHDETovIsxaqCH4ZlRE2SQcD0qHnCD';
 
   let usersDB = JSON.parse(localStorage.getItem('miniGameUsers')) || {
@@ -269,7 +262,6 @@
   let isAdmin = false;
   let isRegisterMode = false;
 
-  // ================= Utils & Modal =================
   function openModal(id) { document.getElementById(id).style.display = 'flex'; }
   function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
@@ -280,7 +272,6 @@
     });
   }
 
-  // ================= Auth & DB =================
   function toggleAuthMode() {
     isRegisterMode = !isRegisterMode;
     document.getElementById('authTitle').innerText = isRegisterMode ? 'CREATE ACCOUNT' : 'SYSTEM LOGIN';
@@ -296,10 +287,14 @@
     if (!user || !pass) return alert('กรุณากรอกชื่อและรหัสผ่าน!');
 
     if (isRegisterMode) {
-      if (usersDB[user]) return alert('ชื่อผู้ใช้นี้มีคนใช้แล้ว!');
+      // ระบบเช็กชื่อซ้ำ
+      if (usersDB[user]) {
+        return alert('❌ มีชื่อผู้ใช้นี้แล้ว กรุณาลองใหม่!');
+      }
+      
       usersDB[user] = { password: pass, role: 'user', money: 0 };
       localStorage.setItem('miniGameUsers', JSON.stringify(usersDB));
-      alert('สมัครสมาชิกสำเร็จ!');
+      alert('✅ สมัครสมาชิกสำเร็จ!');
       loginUser(user);
     } else {
       if (!usersDB[user] || usersDB[user].password !== pass) return alert('ชื่อหรือรหัสผ่านไม่ถูกต้อง!');
@@ -331,17 +326,11 @@
     document.getElementById('coinBalance').innerText = usersDB[currentUser].money.toLocaleString();
   }
 
-  // ================= ออกจากระบบ (Logout) =================
   function logout() {
     if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
-      // ลบข้อมูลผู้ใช้ที่ล็อกอินค้างไว้ออก
       localStorage.removeItem('currentMiniGameUser');
-      
-      // เคลียร์ช่องกรอกเผื่อไว้
       document.getElementById('username').value = '';
       document.getElementById('password').value = '';
-      
-      // ซ่อนหน้าหลัก โชว์หน้า Login
       document.getElementById('mainApp').style.display = 'none';
       document.getElementById('auth-screen').style.display = 'flex';
     }
@@ -354,7 +343,6 @@
     if (savedUser && usersDB[savedUser]) { currentUser = savedUser; loadUserData(); }
   };
 
-  // ================= Admin Functions =================
   function verifyAdmin() {
     const user = document.getElementById('adminUser').value.trim();
     const pass = document.getElementById('adminPass').value.trim();
@@ -382,7 +370,6 @@
     closeModal('adminPanel');
   }
 
-  // ================= Games =================
   let isSpinning = false;
   function openWheelGame() {
     if (usersDB[currentUser].money < 1000) return alert('เงินไม่พอ! ต้องมีอย่างน้อย 1,000 เหรียญ');
@@ -460,7 +447,6 @@
     }, 2000);
   }
 
-  // ================= Withdraw =================
   async function requestWithdraw() {
     const phone = document.getElementById('truePhone').value.trim();
     const amount = parseInt(document.getElementById('withdrawAmount').value);
