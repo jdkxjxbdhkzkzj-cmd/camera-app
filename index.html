@@ -7,24 +7,52 @@
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    
     body { 
-      background: linear-gradient(rgba(13, 11, 33, 0.85), rgba(13, 11, 33, 0.95)), url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=1000&auto=format&fit=crop') center/cover fixed;
+      /* พื้นหลังหลัก: สีดำ-ม่วงเข้ม */
+      background: linear-gradient(rgba(13, 11, 33, 0.9), rgba(13, 11, 33, 0.95)), url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=1000&auto=format&fit=crop') center/cover fixed;
       color: #fff; display: flex; justify-content: center; min-height: 100vh; font-family: 'Kanit', sans-serif;
     }
+    
     .app-container {
       width: 100%; max-width: 420px; background: rgba(10, 10, 20, 0.7); backdrop-filter: blur(8px);
       position: relative; padding-bottom: 90px; overflow-y: auto; min-height: 100vh;
       display: none; border-left: 1px solid rgba(255,255,255,0.1); border-right: 1px solid rgba(255,255,255,0.1);
     }
 
-    /* --- หน้า Login --- */
-    #auth-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 200; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
+    /* ================= หน้า Login / สมัครสมาชิก ================= */
+    #auth-screen { 
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+      z-index: 200; display: flex; flex-direction: column; justify-content: center; align-items: center; 
+      padding: 20px;
+      
+      /* ใส่รูปตัวตลกเป็นพื้นหลังแบบจางๆ */
+      background: linear-gradient(rgba(13, 11, 33, 0.85), rgba(13, 11, 33, 0.9)), 
+                  url('https://i.pinimg.com/736x/39/72/6d/39726dba5b3d5db7e2634ce29f8b9a5f.jpg') center/cover; /* เปลี่ยนลิงก์รูปตรงนี้เป็นรูปตัวตลกของมึง */
+      background-size: cover;
+      background-position: center;
+    }
+
     .admin-link { position: absolute; top: 20px; right: 20px; color: #ff007f; font-size: 14px; font-weight: 600; cursor: pointer; text-shadow: 0 0 10px rgba(255, 0, 127, 0.8); }
-    .auth-card { background: rgba(20, 20, 35, 0.9); width: 100%; max-width: 350px; border-radius: 15px; padding: 30px 20px; border: 1px solid #ff007f; box-shadow: 0 0 25px rgba(255, 0, 127, 0.2); text-align: center; }
-    .auth-card h2 { font-family: 'Orbitron', sans-serif; color: #fff; margin-bottom: 20px; font-size: 24px; text-transform: uppercase; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
-    .auth-input { width: 100%; padding: 12px; margin-bottom: 15px; background: rgba(0,0,0,0.7); border: 1px solid #555; border-radius: 8px; color: #fff; font-family: 'Kanit'; outline: none; }
-    .auth-btn { width: 100%; padding: 12px; background: linear-gradient(45deg, #8b5cf6, #ff007f); border: none; border-radius: 8px; color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; margin-bottom: 15px; font-family: 'Orbitron'; }
-    .auth-switch { font-size: 14px; color: #aaa; cursor: pointer; padding: 10px; border: 1px dashed #555; border-radius: 8px; }
+    
+    .auth-card { 
+      background: rgba(20, 20, 35, 0.95); 
+      width: 100%; max-width: 350px; 
+      border-radius: 15px; 
+      /* ขยายความสูงให้ยาวขึ้น (เพิ่ม padding ด้านบน-ล่าง) */
+      padding: 45px 25px; 
+      border: 1px solid #ff007f; 
+      box-shadow: 0 0 25px rgba(255, 0, 127, 0.2); 
+      text-align: center; 
+    }
+
+    .auth-card h2 { font-family: 'Orbitron', sans-serif; color: #fff; margin-bottom: 25px; font-size: 24px; text-transform: uppercase; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+    
+    .auth-input { width: 100%; padding: 14px; margin-bottom: 20px; background: rgba(0,0,0,0.7); border: 1px solid #555; border-radius: 8px; color: #fff; font-family: 'Kanit'; outline: none; }
+    
+    .auth-btn { width: 100%; padding: 14px; background: linear-gradient(45deg, #8b5cf6, #ff007f); border: none; border-radius: 8px; color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; margin-bottom: 20px; font-family: 'Orbitron'; }
+    
+    .auth-switch { font-size: 14px; color: #aaa; cursor: pointer; padding: 12px; border: 1px dashed #555; border-radius: 8px; }
     .auth-switch span { color: #ff007f; font-weight: bold; text-decoration: underline; }
 
     /* --- Header --- */
@@ -69,34 +97,38 @@
     .close-btn { background: #555; }
     .close-x { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #fff; }
 
-    /* --- Wheel Animation --- */
-    .wheel-container { position: relative; width: 240px; height: 240px; margin: 20px auto; border-radius: 50%; border: 6px solid #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); overflow: hidden; }
+    /* ================= Wheel ================= */
+    .wheel-container { 
+      position: relative; 
+      width: 250px; height: 250px; 
+      margin: 20px auto; 
+      border-radius: 50%; 
+      border: 6px solid #ffd700; 
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); 
+    }
+    
     .wheel { 
       width: 100%; height: 100%; 
       background: conic-gradient(
-        #ff007f 0deg 60deg, 
-        #8b5cf6 60deg 120deg, 
-        #00b4db 120deg 180deg, 
-        #10b981 180deg 240deg, 
-        #f59e0b 240deg 300deg, 
-        #ff4b2b 300deg 360deg
+        #ff007f 0deg 60deg, #8b5cf6 60deg 120deg, #00b4db 120deg 180deg, 
+        #10b981 180deg 240deg, #f59e0b 240deg 300deg, #ff4b2b 300deg 360deg
       ); 
+      border-radius: 50%;
+      position: relative;
       transition: transform 5s cubic-bezier(0.17, 0.67, 0.1, 1); 
-      border-radius: 50%; 
     }
-    .wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 40px; z-index: 10; text-shadow: 0 0 10px #fff; }
-    
-    /* --- ตัวเลขบนวงล้อ --- */
-    .wheel-labels {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 5;
-    }
+
     .wheel-label {
-      position: absolute; top: 50%; left: 50%;
-      font-size: 16px; font-weight: 800; color: #fff;
-      text-shadow: 1px 1px 3px #000;
-      /* หมุนตามองศาและดันออกไปให้อยู่กลางช่อง */
+      position: absolute;
+      top: 50%; left: 50%;
+      font-size: 18px; font-weight: 800; color: #fff;
+      text-shadow: 1px 1px 4px #000;
       transform-origin: 0 0;
+    }
+
+    .wheel-pointer { 
+      position: absolute; top: -15px; left: 50%; transform: translateX(-50%); 
+      font-size: 40px; z-index: 10; text-shadow: 0 0 10px #fff; pointer-events: none;
     }
 
     /* --- TopUp / Withdraw Forms --- */
@@ -199,7 +231,6 @@
   </div>
 </div>
 
-<!-- หน้าเล่นวงล้อ (มีตัวเลขบนช่อง) -->
 <div class="modal" id="wheelModal">
   <div class="modal-content" style="border-color: #ff007f;">
     <span class="close-x" onclick="closeModal('wheelModal')">&times;</span>
@@ -208,17 +239,13 @@
     
     <div class="wheel-container">
       <div class="wheel-pointer">▼</div>
-      <div class="wheel" id="wheel"></div>
-      
-      <!-- ตัวเลขบอกช่องแต่ละช่อง -->
-      <div class="wheel-labels">
-        <!-- คำนวณมุมให้ตรงกลางช่อง 0-60 คือ 30 องศา, 60-120 คือ 90 องศา ฯลฯ -->
-        <div class="wheel-label" style="transform: rotate(30deg) translate(70px) rotate(-30deg);">0</div>
-        <div class="wheel-label" style="transform: rotate(90deg) translate(70px) rotate(-90deg);">100</div>
-        <div class="wheel-label" style="transform: rotate(150deg) translate(70px) rotate(-150deg);">300</div>
-        <div class="wheel-label" style="transform: rotate(210deg) translate(70px) rotate(-210deg);">500</div>
-        <div class="wheel-label" style="transform: rotate(270deg) translate(70px) rotate(-270deg);">1,000</div>
-        <div class="wheel-label" style="transform: rotate(330deg) translate(70px) rotate(-330deg);">2,000</div>
+      <div class="wheel" id="wheel">
+        <div class="wheel-label" style="transform: rotate(30deg) translate(80px) rotate(-30deg);">0</div>
+        <div class="wheel-label" style="transform: rotate(90deg) translate(80px) rotate(-90deg);">100</div>
+        <div class="wheel-label" style="transform: rotate(150deg) translate(80px) rotate(-150deg);">300</div>
+        <div class="wheel-label" style="transform: rotate(210deg) translate(80px) rotate(-210deg);">500</div>
+        <div class="wheel-label" style="transform: rotate(270deg) translate(80px) rotate(-270deg);">1,000</div>
+        <div class="wheel-label" style="transform: rotate(330deg) translate(80px) rotate(-330deg);">2,000</div>
       </div>
     </div>
     
@@ -238,9 +265,12 @@
   </div>
 </div>
 
+<!-- หน้ารับเงิน (ถอน) ที่มีปุ่มกากบาท (X) -->
 <div class="modal" id="withdrawModal">
   <div class="modal-content" style="border-color: #10b981;">
+    <!-- ปุ่ม X สำหรับปิดหน้าต่าง -->
     <span class="close-x" onclick="closeModal('withdrawModal')">&times;</span>
+    
     <h3 style="color: #10b981;">💸 รับเงิน (ถอน)</h3>
     <div class="form-box">
       <p style="font-size: 12px; color: #888; margin-bottom: 5px;">อัตราแลกเปลี่ยน: 1,000 เหรียญ = 0.1 บาท</p>
@@ -287,7 +317,6 @@
     if (!user || !pass) return alert('กรุณากรอกชื่อและรหัสผ่าน!');
 
     if (isRegisterMode) {
-      // ระบบเช็กชื่อซ้ำ
       if (usersDB[user]) {
         return alert('❌ มีชื่อผู้ใช้นี้แล้ว กรุณาลองใหม่!');
       }
