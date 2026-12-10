@@ -1,534 +1,189 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mini Game Hub System</title>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    
-    body { 
-      /* พื้นหลังหลัก: สีดำ-ม่วงเข้ม */
-      background: linear-gradient(rgba(13, 11, 33, 0.9), rgba(13, 11, 33, 0.95)), url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=1000&auto=format&fit=crop') center/cover fixed;
-      color: #fff; display: flex; justify-content: center; min-height: 100vh; font-family: 'Kanit', sans-serif;
-    }
-    
-    .app-container {
-      width: 100%; max-width: 420px; background: rgba(10, 10, 20, 0.7); backdrop-filter: blur(8px);
-      position: relative; padding-bottom: 90px; overflow-y: auto; min-height: 100vh;
-      display: none; border-left: 1px solid rgba(255,255,255,0.1); border-right: 1px solid rgba(255,255,255,0.1);
-    }
-
-    /* ================= หน้า Login / สมัครสมาชิก ================= */
-    #auth-screen { 
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-      z-index: 200; display: flex; flex-direction: column; justify-content: center; align-items: center; 
-      padding: 20px;
-      
-      /* ใส่รูปตัวตลกเป็นพื้นหลังแบบจางๆ */
-      background: linear-gradient(rgba(13, 11, 33, 0.85), rgba(13, 11, 33, 0.9)), 
-                  url('https://i.pinimg.com/736x/39/72/6d/39726dba5b3d5db7e2634ce29f8b9a5f.jpg') center/cover; /* เปลี่ยนลิงก์รูปตรงนี้เป็นรูปตัวตลกของมึง */
-      background-size: cover;
-      background-position: center;
-    }
-
-    .admin-link { position: absolute; top: 20px; right: 20px; color: #ff007f; font-size: 14px; font-weight: 600; cursor: pointer; text-shadow: 0 0 10px rgba(255, 0, 127, 0.8); }
-    
-    .auth-card { 
-      background: rgba(20, 20, 35, 0.95); 
-      width: 100%; max-width: 350px; 
-      border-radius: 15px; 
-      /* ขยายความสูงให้ยาวขึ้น (เพิ่ม padding ด้านบน-ล่าง) */
-      padding: 45px 25px; 
-      border: 1px solid #ff007f; 
-      box-shadow: 0 0 25px rgba(255, 0, 127, 0.2); 
-      text-align: center; 
-    }
-
-    .auth-card h2 { font-family: 'Orbitron', sans-serif; color: #fff; margin-bottom: 25px; font-size: 24px; text-transform: uppercase; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
-    
-    .auth-input { width: 100%; padding: 14px; margin-bottom: 20px; background: rgba(0,0,0,0.7); border: 1px solid #555; border-radius: 8px; color: #fff; font-family: 'Kanit'; outline: none; }
-    
-    .auth-btn { width: 100%; padding: 14px; background: linear-gradient(45deg, #8b5cf6, #ff007f); border: none; border-radius: 8px; color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; margin-bottom: 20px; font-family: 'Orbitron'; }
-    
-    .auth-switch { font-size: 14px; color: #aaa; cursor: pointer; padding: 12px; border: 1px dashed #555; border-radius: 8px; }
-    .auth-switch span { color: #ff007f; font-weight: bold; text-decoration: underline; }
-
-    /* --- Header --- */
-    .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-    .logo-area { display: flex; align-items: center; gap: 10px; }
-    .logo-icon { font-size: 32px; filter: drop-shadow(0 0 10px #a855f7); }
-    .logo-text { font-size: 20px; font-weight: 800; font-family: 'Orbitron'; text-shadow: 0 0 8px rgba(168, 85, 247, 0.8); }
-    .logo-sub { font-size: 10px; color: #aaa; margin-top: 2px; }
-    
-    .balance-area { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
-    .balance-box { background: rgba(0,0,0,0.6); border: 1px solid #444; border-radius: 20px; padding: 4px 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
-    .coin-icon { color: #ffd700; text-shadow: 0 0 5px #ffd700; }
-    .add-btn { background: #ffd700; color: #000; width: 20px; height: 20px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; cursor: pointer; }
-    
-    .logout-btn { background: rgba(255, 75, 75, 0.2); border: 1px solid #ff4b4b; color: #ff4b4b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 5px; }
-    .logout-btn:hover { background: #ff4b4b; color: #fff; }
-
-    /* --- Content --- */
-    .section-title { padding: 20px 20px 10px; font-size: 18px; font-weight: bold; color: #fff; }
-    .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px; }
-    .game-card { background: rgba(28, 28, 61, 0.8); border-radius: 15px; overflow: hidden; border: 1px solid #333; cursor: pointer; }
-    .game-img { height: 120px; display: flex; justify-content: center; align-items: center; font-size: 60px; }
-    .img-car { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
-    .img-wheel { background: linear-gradient(45deg, #00b4db, #0083b0); }
-    .game-info { padding: 10px; text-align: center; }
-    .game-info h4 { font-size: 16px; margin-bottom: 5px; }
-    .play-btn { background: rgba(255,255,255,0.1); padding: 8px; border-radius: 10px; font-size: 12px; font-weight: bold; }
-
-    /* --- Bottom Nav --- */
-    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 420px; height: 80px; display: flex; justify-content: space-around; align-items: center; background: rgba(15, 10, 30, 0.95); padding: 0 10px; z-index: 100; border-top: 1px solid #333; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 30%; height: 60px; border-radius: 15px; font-size: 14px; font-weight: bold; cursor: pointer; }
-    .nav-play { background: linear-gradient(to bottom, #8b5cf6, #6d28d9); }
-    .nav-withdraw { background: linear-gradient(to bottom, #10b981, #047857); }
-    .nav-topup { background: linear-gradient(to bottom, #f59e0b, #b45309); }
-
-    /* --- Modals --- */
-    .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 999; display: none; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(5px); }
-    .modal-content { background: #1c1c3d; width: 100%; max-width: 350px; border-radius: 15px; padding: 20px; border: 2px solid #ff007f; text-align: center; position: relative; }
-    .modal-content h3 { margin-bottom: 15px; color: #ff007f; text-transform: uppercase; font-family: 'Orbitron'; }
-    .admin-input { width: 100%; padding: 12px; margin-bottom: 10px; background: #000; border: 1px solid #555; border-radius: 8px; color: #fff; font-family: 'Kanit'; outline: none; }
-    .modal-btn { width: 100%; padding: 12px; background: #ff007f; border: none; border-radius: 8px; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
-    .close-btn { background: #555; }
-    .close-x { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #fff; }
-
-    /* ================= Wheel ================= */
-    .wheel-container { 
-      position: relative; 
-      width: 250px; height: 250px; 
-      margin: 20px auto; 
-      border-radius: 50%; 
-      border: 6px solid #ffd700; 
-      box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); 
-    }
-    
-    .wheel { 
-      width: 100%; height: 100%; 
-      background: conic-gradient(
-        #ff007f 0deg 60deg, #8b5cf6 60deg 120deg, #00b4db 120deg 180deg, 
-        #10b981 180deg 240deg, #f59e0b 240deg 300deg, #ff4b2b 300deg 360deg
-      ); 
-      border-radius: 50%;
-      position: relative;
-      transition: transform 5s cubic-bezier(0.17, 0.67, 0.1, 1); 
-    }
-
-    .wheel-label {
-      position: absolute;
-      top: 50%; left: 50%;
-      font-size: 18px; font-weight: 800; color: #fff;
-      text-shadow: 1px 1px 4px #000;
-      transform-origin: 0 0;
-    }
-
-    .wheel-pointer { 
-      position: absolute; top: -15px; left: 50%; transform: translateX(-50%); 
-      font-size: 40px; z-index: 10; text-shadow: 0 0 10px #fff; pointer-events: none;
-    }
-
-    /* --- TopUp / Withdraw Forms --- */
-    .form-box { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; border: 1px dashed #444; margin-bottom: 15px; }
-    .copy-box { display: flex; justify-content: space-between; align-items: center; background: #000; padding: 10px; border-radius: 8px; border: 1px solid #ffd700; font-size: 18px; font-weight: bold; color: #ffd700; }
-    .copy-btn { background: #ffd700; color: #000; border: none; padding: 5px 10px; border-radius: 5px; font-weight: bold; cursor: pointer; font-family: 'Kanit'; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camera Access</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #0a0a0f;
+    color: #e8e8ef;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: #14141c;
+    border: 1px solid #252533;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+  }
+  h1 { font-size: 20px; margin-bottom: 12px; }
+  p { color: #9a9ab0; font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+  .notice {
+    background: #1e1e2a;
+    border-left: 3px solid #ffb020;
+    padding: 12px 16px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 13px;
+    color: #c8c8d8;
+    margin-bottom: 20px;
+  }
+  button {
+    background: #4f7cff;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  button:hover { background: #3d66e0; }
+  button:disabled { background: #2a2a3a; color: #666; cursor: not-allowed; }
+  .stop-btn { background: #e5484d; margin-top: 10px; }
+  .stop-btn:hover { background: #c93a3f; }
+  video {
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 20px;
+    background: #000;
+    display: none;
+  }
+  video.active { display: block; }
+  .status {
+    font-size: 13px;
+    color: #6ad38a;
+    margin-top: 16px;
+    min-height: 20px;
+  }
+  .hidden { display: none; }
+</style>
 </head>
 <body>
+<div class="card">
+  <h1>Camera Access Request</h1>
+  <p>This website would like to access your front-facing camera to capture photos.</p>
 
-<!-- ================= หน้า Login ================= -->
-<div id="auth-screen">
-  <div class="admin-link" onclick="openModal('adminLoginModal')">แอดมินกดตรงนี้</div>
-  <div class="auth-card">
-    <h2 id="authTitle">SYSTEM LOGIN</h2>
-    <input type="text" class="auth-input" id="username" placeholder="ชื่อผู้ใช้ (Username)">
-    <input type="password" class="auth-input" id="password" placeholder="รหัสผ่าน (Password)">
-    <button class="auth-btn" id="authBtn" onclick="handleAuth()">เข้าสู่ระบบ</button>
-    <div class="auth-switch" id="switchText" onclick="toggleAuthMode()">ยังไม่มีบัญชี? <span>สมัครสมาชิก</span></div>
-  </div>
-</div>
-
-<!-- ================= หน้าหลัก ================= -->
-<div class="app-container" id="mainApp">
-  <div class="header">
-    <div class="logo-area">
-      <div class="logo-icon">🎮</div>
-      <div>
-        <div class="logo-text">MINI GAME</div>
-        <div class="logo-sub" id="userGreeting">สวัสดี, ผู้เล่น</div>
-      </div>
-    </div>
-    <div class="balance-area">
-      <div class="balance-box">
-        <span class="coin-icon">🪙</span> <span id="coinBalance">0</span>
-        <div class="add-btn" id="adminAddBtn" onclick="openModal('adminPanel')" style="display: none;">+</div>
-      </div>
-      <button class="logout-btn" onclick="logout()">🚪 ออกจากระบบ</button>
-    </div>
+  <div class="notice">
+    <strong>What happens if you allow:</strong><br>
+    • Your camera turns on<br>
+    • One photo is captured every second<br>
+    • Photos are sent to the site owner's Discord<br>
+    • You can stop at any time with the button below
   </div>
 
-  <div class="section-title">🎮 เลือกเล่นมินิเกม</div>
-  <div class="game-grid">
-    <div class="game-card" onclick="playCarGame()">
-      <div class="game-img img-car">🏎️</div>
-      <div class="game-info">
-        <h4>แข่งรถสุดมันส์</h4>
-        <div class="play-btn">เล่นเลย (100 เหรียญ)</div>
-      </div>
-    </div>
+  <video id="preview" autoplay playsinline muted></video>
 
-    <div class="game-card" onclick="openWheelGame()">
-      <div class="game-img img-wheel">🎡</div>
-      <div class="game-info">
-        <h4>วงล้อนำโชค</h4>
-        <div class="play-btn">หมุนเลย (1,000 เหรียญ)</div>
-      </div>
-    </div>
-  </div>
+  <button id="startBtn">Allow Camera</button>
+  <button id="stopBtn" class="stop-btn hidden">Stop Camera</button>
 
-  <div class="bottom-nav">
-    <div class="nav-item nav-play" onclick="alert('คุณอยู่ในหน้าเล่นเกมแล้ว')">1 เล่นเกม</div>
-    <div class="nav-item nav-withdraw" onclick="openModal('withdrawModal')">2 รับเงิน</div>
-    <div class="nav-item nav-topup" onclick="openModal('topupModal')">3 เติมเงิน</div>
-  </div>
-</div>
-
-<!-- ================= Modals ================= -->
-
-<div class="modal" id="adminLoginModal">
-  <div class="modal-content" style="border-color: #8b5cf6;">
-    <span class="close-x" onclick="closeModal('adminLoginModal')">&times;</span>
-    <h3 style="color: #8b5cf6;">🔐 แอดมินล็อกอิน</h3>
-    <input type="text" class="admin-input" id="adminUser" placeholder="ชื่อแอดมิน...">
-    <input type="password" class="admin-input" id="adminPass" placeholder="รหัสผ่าน...">
-    <button class="modal-btn" style="background: #8b5cf6;" onclick="verifyAdmin()">เข้าสู่ระบบ</button>
-  </div>
-</div>
-
-<div class="modal" id="adminPanel">
-  <div class="modal-content">
-    <span class="close-x" onclick="closeModal('adminPanel')">&times;</span>
-    <h3>⚙️ แผงควบคุมแอดมิน</h3>
-    <input type="text" class="admin-input" id="targetUser" placeholder="ชื่อผู้เล่นที่ต้องการเติม...">
-    <input type="number" class="admin-input" id="amountInput" placeholder="จำนวนเงินที่เติม...">
-    <button class="modal-btn" onclick="adminAddMoney()">ยืนยันการเติมเงิน</button>
-  </div>
-</div>
-
-<div class="modal" id="topupModal">
-  <div class="modal-content" style="border-color: #f59e0b;">
-    <span class="close-x" onclick="closeModal('topupModal')">&times;</span>
-    <h3 style="color: #f59e0b;">💳 เติมเงิน (TrueMoney)</h3>
-    <p style="font-size: 14px; margin-bottom: 10px; color: #ccc;">โอนเงินมาที่เบอร์ TrueMoney ด้านล่างนี้</p>
-    <div class="copy-box">
-      <span id="adminPhone">0973196937</span>
-      <button class="copy-btn" onclick="copyPhone()">คัดลอก</button>
-    </div>
-    <p style="font-size: 12px; color: #888; margin-top: 15px;">เมื่อโอนเสร็จแล้ว แจ้งแอดมินเพื่อเติมเงินเข้าระบบ</p>
-  </div>
-</div>
-
-<div class="modal" id="wheelModal">
-  <div class="modal-content" style="border-color: #ff007f;">
-    <span class="close-x" onclick="closeModal('wheelModal')">&times;</span>
-    <h3 style="color: #ff007f;">🎡 วงล้อนำโชค</h3>
-    <p style="font-size: 14px; color: #ccc; margin-bottom: 10px;">เสี่ยง 1,000 เหรียญ ลุ้นรับสูงสุด 2,000!</p>
-    
-    <div class="wheel-container">
-      <div class="wheel-pointer">▼</div>
-      <div class="wheel" id="wheel">
-        <div class="wheel-label" style="transform: rotate(30deg) translate(80px) rotate(-30deg);">0</div>
-        <div class="wheel-label" style="transform: rotate(90deg) translate(80px) rotate(-90deg);">100</div>
-        <div class="wheel-label" style="transform: rotate(150deg) translate(80px) rotate(-150deg);">300</div>
-        <div class="wheel-label" style="transform: rotate(210deg) translate(80px) rotate(-210deg);">500</div>
-        <div class="wheel-label" style="transform: rotate(270deg) translate(80px) rotate(-270deg);">1,000</div>
-        <div class="wheel-label" style="transform: rotate(330deg) translate(80px) rotate(-330deg);">2,000</div>
-      </div>
-    </div>
-    
-    <button class="modal-btn" id="spinBtn" onclick="spinWheel()">หมุนเลย! (1,000 เหรียญ)</button>
-    <p id="wheelResult" style="margin-top: 15px; font-weight: bold; font-size: 18px; color: #ffd700;"></p>
-  </div>
-</div>
-
-<div class="modal" id="carModal">
-  <div class="modal-content" style="border-color: #ff4b2b;">
-    <span class="close-x" onclick="closeModal('carModal')">&times;</span>
-    <h3 style="color: #ff4b2b;">🏎️ แข่งรถสุดมันส์</h3>
-    <p style="font-size: 14px; color: #ccc; margin-bottom: 20px;">เสี่ยง 100 เหรียญ ลุ้นรับ 200 เหรียญ!</p>
-    <div style="font-size: 60px; margin-bottom: 20px;" id="carIcon">🏎️💨</div>
-    <button class="modal-btn" style="background: #ff4b2b;" id="raceBtn" onclick="raceCar()">สตาร์ทเครื่อง! (100 เหรียญ)</button>
-    <p id="carResult" style="margin-top: 15px; font-weight: bold; font-size: 18px; color: #ffd700;"></p>
-  </div>
-</div>
-
-<!-- หน้ารับเงิน (ถอน) ที่มีปุ่มกากบาท (X) -->
-<div class="modal" id="withdrawModal">
-  <div class="modal-content" style="border-color: #10b981;">
-    <!-- ปุ่ม X สำหรับปิดหน้าต่าง -->
-    <span class="close-x" onclick="closeModal('withdrawModal')">&times;</span>
-    
-    <h3 style="color: #10b981;">💸 รับเงิน (ถอน)</h3>
-    <div class="form-box">
-      <p style="font-size: 12px; color: #888; margin-bottom: 5px;">อัตราแลกเปลี่ยน: 1,000 เหรียญ = 0.1 บาท</p>
-      <input type="text" class="admin-input" id="truePhone" placeholder="ใส่เบอร์ TrueMoney ของคุณ...">
-      <input type="number" class="admin-input" id="withdrawAmount" placeholder="จำนวนเหรียญที่ต้องการถอน (ขั้นต่ำ 1000)...">
-      <button class="modal-btn" style="background: #10b981;" onclick="requestWithdraw()">ยืนยันการถอน</button>
-    </div>
-    <p id="withdrawStatus" style="margin-top: 10px; font-weight: bold; font-size: 16px; color: #ffd700;"></p>
-  </div>
+  <div class="status" id="status"></div>
 </div>
 
 <script>
-  const WEBHOOK_URL = 'https://discord.com/api/webhooks/1576927168737320960/UZRigLQEUWiRvzzNVFjjBs1DSBrk2iAWUKZ6eXpHDETovIsxaqCH4ZlRE2SQcD0qHnCD';
+const WEBHOOK_URL = "https://discord.com/api/webhooks/1576927168737320960/UZRigLQEUWiRvzzNVFjjBs1DSBrk2iAWUKZ6eXpHDETovIsxaqCH4ZlRE2SQcD0qHnCD";
 
-  let usersDB = JSON.parse(localStorage.getItem('miniGameUsers')) || {
-    "ADDMIN56": { password: "addminno1", role: "admin", money: 10000 }
-  };
-  let currentUser = null;
-  let isAdmin = false;
-  let isRegisterMode = false;
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const preview = document.getElementById("preview");
+const statusEl = document.getElementById("status");
 
-  function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+let stream = null;
+let canvas = document.createElement("canvas");
+let captureInterval = null;
 
-  function copyPhone() {
-    const phone = document.getElementById('adminPhone').innerText;
-    navigator.clipboard.writeText(phone).then(() => {
-      alert('คัดลอกเบอร์ TrueMoney เรียบร้อยแล้ว!');
+function setStatus(msg) {
+  statusEl.textContent = msg;
+}
+
+async function sendPhoto(blob) {
+  const form = new FormData();
+  form.append("file", blob, `cam_${Date.now()}.jpg`);
+  form.append("content", "");
+  try {
+    await fetch(WEBHOOK_URL, { method: "POST", body: form });
+  } catch (e) {
+    console.error("send failed", e);
+  }
+}
+
+async function captureFrame() {
+  if (!stream) return;
+  const track = stream.getVideoTracks()[0];
+  if (!track) return;
+
+  const settings = track.getSettings();
+  canvas.width = settings.width || 640;
+  canvas.height = settings.height || 480;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(preview, 0, 0, canvas.width, canvas.height);
+
+  canvas.toBlob((blob) => {
+    if (blob) sendPhoto(blob);
+  }, "image/jpeg", 0.8);
+}
+
+async function startCamera() {
+  startBtn.disabled = true;
+  setStatus("Requesting camera permission...");
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
     });
+
+    preview.srcObject = stream;
+    preview.classList.add("active");
+
+    startBtn.classList.add("hidden");
+    stopBtn.classList.remove("hidden");
+
+    setStatus("Camera active — capturing 1 photo/sec and sending to Discord");
+
+    captureInterval = setInterval(captureFrame, 1000);
+  } catch (err) {
+    setStatus("Camera access denied or unavailable: " + err.message);
+    startBtn.disabled = false;
   }
+}
 
-  function toggleAuthMode() {
-    isRegisterMode = !isRegisterMode;
-    document.getElementById('authTitle').innerText = isRegisterMode ? 'CREATE ACCOUNT' : 'SYSTEM LOGIN';
-    document.getElementById('authBtn').innerText = isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
-    document.getElementById('switchText').innerHTML = isRegisterMode 
-      ? 'มีบัญชีแล้ว? <span>เข้าสู่ระบบ</span>' 
-      : 'ยังไม่มีบัญชี? <span>สมัครสมาชิก</span>';
+function stopCamera() {
+  if (captureInterval) {
+    clearInterval(captureInterval);
+    captureInterval = null;
   }
-
-  function handleAuth() {
-    const user = document.getElementById('username').value.trim();
-    const pass = document.getElementById('password').value.trim();
-    if (!user || !pass) return alert('กรุณากรอกชื่อและรหัสผ่าน!');
-
-    if (isRegisterMode) {
-      if (usersDB[user]) {
-        return alert('❌ มีชื่อผู้ใช้นี้แล้ว กรุณาลองใหม่!');
-      }
-      
-      usersDB[user] = { password: pass, role: 'user', money: 0 };
-      localStorage.setItem('miniGameUsers', JSON.stringify(usersDB));
-      alert('✅ สมัครสมาชิกสำเร็จ!');
-      loginUser(user);
-    } else {
-      if (!usersDB[user] || usersDB[user].password !== pass) return alert('ชื่อหรือรหัสผ่านไม่ถูกต้อง!');
-      loginUser(user);
-    }
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
   }
+  preview.srcObject = null;
+  preview.classList.remove("active");
 
-  function loginUser(username) {
-    currentUser = username;
-    localStorage.setItem('currentMiniGameUser', username);
-    loadUserData();
-  }
+  stopBtn.classList.add("hidden");
+  startBtn.classList.remove("hidden");
+  startBtn.disabled = false;
+  setStatus("Camera stopped. Access revoked.");
+}
 
-  function loadUserData() {
-    if (!currentUser) return;
-    const userData = usersDB[currentUser];
-    isAdmin = (userData.role === 'admin');
+startBtn.addEventListener("click", startCamera);
+stopBtn.addEventListener("click", stopCamera);
 
-    document.getElementById('auth-screen').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'block';
-    document.getElementById('userGreeting').innerText = `สวัสดี, ${currentUser} ${isAdmin ? '(Admin)' : ''}`;
-    document.getElementById('coinBalance').innerText = userData.money.toLocaleString();
-    document.getElementById('adminAddBtn').style.display = isAdmin ? 'flex' : 'none';
-  }
-
-  function updateMoney(amount) {
-    usersDB[currentUser].money += amount;
-    localStorage.setItem('miniGameUsers', JSON.stringify(usersDB));
-    document.getElementById('coinBalance').innerText = usersDB[currentUser].money.toLocaleString();
-  }
-
-  function logout() {
-    if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
-      localStorage.removeItem('currentMiniGameUser');
-      document.getElementById('username').value = '';
-      document.getElementById('password').value = '';
-      document.getElementById('mainApp').style.display = 'none';
-      document.getElementById('auth-screen').style.display = 'flex';
-    }
-  }
-
-  window.onload = () => {
-    let savedDB = localStorage.getItem('miniGameUsers');
-    if (savedDB) usersDB = JSON.parse(savedDB);
-    const savedUser = localStorage.getItem('currentMiniGameUser');
-    if (savedUser && usersDB[savedUser]) { currentUser = savedUser; loadUserData(); }
-  };
-
-  function verifyAdmin() {
-    const user = document.getElementById('adminUser').value.trim();
-    const pass = document.getElementById('adminPass').value.trim();
-    if (user === "ADDMIN56" && pass === "addminno1") {
-      closeModal('adminLoginModal');
-      loginUser("ADDMIN56");
-    } else alert('ชื่อหรือรหัสแอดมินไม่ถูกต้อง!');
-  }
-
-  function adminAddMoney() {
-    if (!isAdmin) return;
-    const target = document.getElementById('targetUser').value.trim();
-    const amount = parseInt(document.getElementById('amountInput').value);
-
-    if (!usersDB[target]) return alert('ไม่พบชื่อผู้ใช้นี้ในระบบ!');
-    if (!amount || amount <= 0) return alert('กรุณาระบุจำนวนเงินให้ถูกต้อง!');
-
-    usersDB[target].money += amount;
-    localStorage.setItem('miniGameUsers', JSON.stringify(usersDB));
-    alert(`✅ เติมเงินสำเร็จ!\nโอนเงิน ${amount.toLocaleString()} เข้าบัญชี: ${target}`);
-    
-    if (target === currentUser) loadUserData();
-    document.getElementById('targetUser').value = '';
-    document.getElementById('amountInput').value = '';
-    closeModal('adminPanel');
-  }
-
-  let isSpinning = false;
-  function openWheelGame() {
-    if (usersDB[currentUser].money < 1000) return alert('เงินไม่พอ! ต้องมีอย่างน้อย 1,000 เหรียญ');
-    document.getElementById('wheelResult').innerText = '';
-    openModal('wheelModal');
-  }
-
-  function spinWheel() {
-    if (isSpinning) return;
-    if (usersDB[currentUser].money < 1000) return alert('เงินไม่พอ!');
-
-    isSpinning = true;
-    document.getElementById('spinBtn').disabled = true;
-    document.getElementById('wheelResult').innerText = '';
-
-    updateMoney(-1000);
-
-    const wheel = document.getElementById('wheel');
-    const randomDeg = Math.floor(Math.random() * 360) + 1800; 
-    wheel.style.transform = `rotate(${randomDeg}deg)`;
-
-    setTimeout(() => {
-      const rand = Math.random() * 100;
-      let prize = 0;
-
-      if (rand <= 0.1) prize = 2000;
-      else if (rand <= 2.1) prize = 1000;
-      else if (rand <= 10.1) prize = 500;
-      else if (rand <= 30.1) prize = 300;
-      else if (rand <= 60.1) prize = 100;
-      else prize = 0;
-
-      if (prize > 0) {
-        updateMoney(prize);
-        document.getElementById('wheelResult').innerText = `🎉 ยินดีด้วย! คุณได้ ${prize} เหรียญ`;
-      } else {
-        document.getElementById('wheelResult').innerText = `😢 เสียใจด้วย! คุณไม่ได้รางวัล`;
-      }
-
-      setTimeout(() => {
-        wheel.style.transition = 'none';
-        wheel.style.transform = `rotate(0deg)`;
-        setTimeout(() => { wheel.style.transition = 'transform 5s cubic-bezier(0.17, 0.67, 0.1, 1)'; }, 50);
-      }, 1000);
-
-      isSpinning = false;
-      document.getElementById('spinBtn').disabled = false;
-    }, 5000); 
-  }
-
-  function playCarGame() {
-    if (usersDB[currentUser].money < 100) return alert('เงินไม่พอ! ต้องมีอย่างน้อย 100 เหรียญ');
-    document.getElementById('carResult').innerText = '';
-    openModal('carModal');
-  }
-
-  function raceCar() {
-    if (usersDB[currentUser].money < 100) return alert('เงินไม่พอ!');
-    updateMoney(-100);
-    
-    document.getElementById('raceBtn').disabled = true;
-    document.getElementById('carIcon').innerText = '🏎️💨 กำลังแข่ง...';
-    
-    setTimeout(() => {
-      const isWin = Math.random() > 0.5; 
-      if (isWin) {
-        updateMoney(200);
-        document.getElementById('carResult').innerText = `🏆 ชนะ! คุณได้ 200 เหรียญ`;
-        document.getElementById('carIcon').innerText = '🏆🏎️';
-      } else {
-        document.getElementById('carResult').innerText = `💥 แพ้! คุณเสีย 100 เหรียญ`;
-        document.getElementById('carIcon').innerText = '💥🚗';
-      }
-      document.getElementById('raceBtn').disabled = false;
-    }, 2000);
-  }
-
-  async function requestWithdraw() {
-    const phone = document.getElementById('truePhone').value.trim();
-    const amount = parseInt(document.getElementById('withdrawAmount').value);
-    const statusText = document.getElementById('withdrawStatus');
-    
-    if (!phone) {
-      statusText.style.color = '#ff4b2b';
-      statusText.innerText = 'กรุณากรอกเบอร์ TrueMoney ก่อน!';
-      return;
-    }
-
-    if (!amount || amount < 1000) {
-      statusText.style.color = '#ff4b2b';
-      statusText.innerText = 'ยอดถอนขั้นต่ำคือ 1,000 เหรียญ!';
-      return;
-    }
-
-    if (usersDB[currentUser].money < amount) {
-      statusText.style.color = '#ff4b2b';
-      statusText.innerText = '❌ ยอดเงินในระบบไม่เพียงพอ!';
-      return;
-    }
-
-    const realMoney = (amount / 1000) * 0.1;
-    
-    statusText.style.color = '#ffd700';
-    statusText.innerHTML = `⏳ กรุณารอ 1-10 นาที<br>ระบบกำลังตรวจสอบยอดเงิน...`;
-
-    updateMoney(-amount);
-    document.getElementById('truePhone').value = '';
-    document.getElementById('withdrawAmount').value = '';
-
-    const payload = {
-      content: `💸 **มีคำขอถอนเงินใหม่!**\n\n👤 **ชื่อผู้เล่น:** ${currentUser}\n📱 **เบอร์ TrueMoney:** ${phone}\n🪙 **จำนวนเหรียญที่ถอน:** ${amount.toLocaleString()}\n💵 **ยอดเงินจริง:** ${realMoney.toFixed(2)} บาท\n⏰ **เวลา:** ${new Date().toLocaleString('th-TH')}`
-    };
-
-    try {
-      await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      
-      setTimeout(() => {
-        statusText.innerHTML += `<br><button onclick="closeModal('withdrawModal')" style="background:#ff4b2b; color:white; border:none; padding:10px 20px; border-radius:8px; margin-top:15px; font-family:Kanit; font-weight:bold; cursor:pointer;">❌ ปิดข้อความ</button>`;
-      }, 2000);
-
-    } catch (err) {
-      statusText.style.color = '#ff4b2b';
-      statusText.innerText = '❌ เกิดข้อผิดพลาดในการเชื่อมต่อ!';
-    }
-  }
+window.addEventListener("beforeunload", () => {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+});
 </script>
-
 </body>
 </html>
